@@ -1,4 +1,3 @@
-
 import argparse
 
 class CustomArgumentParser(argparse.ArgumentParser):
@@ -139,21 +138,3 @@ def validate_args(args, parser):
         or args.dest
     ):
         parser.error("The listen option cannot be combined with translation options")
-
-
-
-def main():
-    parser = create_parser()
-    args = parser.parse_args()
-    validate_args(args, parser)
-
-    # Show help if no operation was specified
-    if not (args.text or args.file or args.listen or args.print_identity):
-        parser.print_help()
-        parser.exit()
-
-    print(args)
-
-
-if __name__ == "__main__":
-    main()
