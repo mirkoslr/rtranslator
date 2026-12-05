@@ -1,3 +1,9 @@
+"""Command-line argument parsing and validation.
+
+Define the command-line interface for rTranslator, configure the
+available options, and validate the arguments supplied by the user.
+"""
+
 import argparse
 
 class CustomArgumentParser(argparse.ArgumentParser):
@@ -60,6 +66,48 @@ def create_parser():
         help="Destination language",
     )
 
+    # Language package management
+    language_group = parser.add_mutually_exclusive_group()
+
+    language_group.add_argument(
+        "--list-languages",
+        action="store_true",
+        help="List installed language packages",
+    )
+
+    language_group.add_argument(
+        "--available-languages",
+        action="store_true",
+        help="List available language packages",
+    )
+
+    language_group.add_argument(
+        "--install-language",
+        nargs=2,
+        metavar=("SOURCE", "TARGET"),
+        help="Install a language package",
+    )
+
+    language_group.add_argument(
+        "--uninstall-language",
+        nargs=2,
+        metavar=("SOURCE", "TARGET"),
+        help="Uninstall a language package",
+    )
+
+    language_group.add_argument(
+        "--import-language",
+        metavar="FILE",
+        help="Import a local Argos language package (.argosmodel)",
+    )
+
+    language_group.add_argument(
+        "--download-language",
+        nargs=2,
+        metavar=("SOURCE", "TARGET"),
+        help="Download a language package without installing it",
+    )
+
     # Remote translation
     parser.add_argument(
         "-r",
@@ -75,6 +123,13 @@ def create_parser():
         "--print-identity",
         action="store_true",
         help="Print local Reticulum identity",
+    )
+
+    # Initialization
+    parser.add_argument(
+        "--init",
+        action="store_true",
+        help="Initialize the rTranslator user environment",
     )
 
     # Server
@@ -94,23 +149,26 @@ def create_parser():
 
     # Authorization management
     parser.add_argument(
-    "-a",
-    "--auth",
-    type=str,
-    metavar="FILE",
-    help="Path to the authorized nodes list",
-)
+        "-a",
+        "--auth",
+        type=str,
+        metavar="FILE",
+        help="Path to the authorized nodes list",
+    )
 
     return parser
+
 
 def validate_args(args, parser):
 
     # Destination language is required for translation
     if (args.text or args.file) and not args.dest:
         parser.error("Destination language is required (-d, --dest)")
+
     # --auth and --no-auth are mutually exclusive
     if args.auth and args.no_auth:
         parser.error("--auth and --no-auth cannot be used together")
+
     # --no-auth requires --listen
     if args.no_auth and not args.listen:
         parser.error("--no-auth can only be used with --listen")
@@ -118,6 +176,27 @@ def validate_args(args, parser):
     # --auth requires --listen
     if args.auth and not args.listen:
         parser.error("--auth can only be used with --listen")
+
+    # --init is a standalone operation
+    if args.init and (
+        args.text
+        or args.file
+        or args.output
+        or args.remote
+        or args.dest
+        or args.listen
+        or args.auth
+        or args.no_auth
+        or args.print_identity
+        or args.list_languages
+        or args.available_languages
+        or args.install_language
+        or args.uninstall_language
+        or args.import_language
+        or args.download_language
+    ):
+        parser.error("--init cannot be combined with other operations")
+
 
     # --print-identity is a standalone operation
     if args.print_identity and (
@@ -127,14 +206,52 @@ def validate_args(args, parser):
         or args.remote
         or args.auth
         or args.no_auth
+        or args.list_languages
+        or args.available_languages
+        or args.install_language
+        or args.uninstall_language
+        or args.import_language
     ):
         parser.error("--print-identity cannot be combined with other operations")
-    
+
     if args.listen and (
         args.text
         or args.file
         or args.output
         or args.remote
         or args.dest
+        or args.list_languages
+        or args.available_languages
+        or args.install_language
+        or args.uninstall_language
+        or args.import_language
     ):
-        parser.error("The listen option cannot be combined with translation options")
+        parser.error(
+            "The listen option cannot be combined with other operations"
+        )
+
+    # Language management operations are standalone
+    language_management = (
+        args.list_languages
+        or args.available_languages
+        or args.install_language
+        or args.uninstall_language
+        or args.import_language
+    )
+
+    if language_management and (
+        args.text
+        or args.file
+        or args.output
+        or args.dest
+        or args.remote
+        or args.listen
+        or args.print_identity
+        or args.auth
+        or args.no_auth
+        or args.download_language
+    ):
+        parser.error(
+            "Language management options cannot be combined "
+            "with other operations"
+        )

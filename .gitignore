@@ -1,10 +1,27 @@
+# Virtual environment
 .venv/
+
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
+
+# Build
+build/
+dist/
+
+# macOS
 .DS_Store
+
+# Logs and environment
 *.log
 .env
 .env.*
 
+# Test and temporary output
+# Argos language packages
+downloads/
+
+input.txt
+translated_remote.txt
